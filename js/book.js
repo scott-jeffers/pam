@@ -9,12 +9,20 @@
   function words(i, face) {
     const s = STORY[i], box = el('words', face);
     if (s.title) { const h = document.createElement(i ? 'h2' : 'h1'); h.textContent = s.title; box.append(h); }
-    for (const t of s.text) { const p = document.createElement('p'); p.textContent = t; box.append(p); }
-    if (i && i < last) { const n = el('num', face); n.textContent = i; }
+    for (const t of s.text) { const para = document.createElement('p'); t.split('_').forEach((bit, k) => { if (!bit) return; const e = k % 2 ? document.createElement('i') : document.createTextNode(bit); if (k % 2) e.textContent = bit; para.append(e); }); box.append(para); }
+    if (i) { const n = el('num', face); n.textContent = i; }
   }
   function picture(i, face) { const c = document.createElement('canvas'); c.className = 'pic'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', STORY[i].say); face.append(c); return c; }
   // kind: 'words' (left page), 'pic' (right page) or 'both' (a phone page)
-  function page(i, kind, cls) { const f = el('page ' + kind + ' ' + cls), { paper, ink } = STORY[i]; let c = null; if (paper) f.style.background = paper; if (ink) f.style.color = ink; if (kind !== 'words') c = picture(i, f); if (kind !== 'pic') words(i, f); return { f, c, i }; }
+  function page(i, kind, cls) { const f = el('page ' + kind + ' ' + cls), { paper, ink, text } = STORY[i]; if (text.join('').length > 200) f.classList.add('long'); let c = null; if (paper) f.style.background = paper; if (ink) f.style.color = ink; if (kind !== 'words') c = picture(i, f); if (kind !== 'pic') words(i, f); return { f, c, i }; }
+
+  // Shrink a page's words until they fit. Uses layout sizes, which a turning page does not change.
+  function fit(face) {
+    const w = face.querySelector('.words'); if (!w || !w.children.length) return; w.style.fontSize = '';
+    const cs = getComputedStyle(w), base = parseFloat(cs.fontSize), gap = Math.max(parseFloat(cs.paddingBottom), w.clientHeight * .07), fits = () => w.firstElementChild.offsetTop >= gap * .7 && w.lastElementChild.offsetTop + w.lastElementChild.offsetHeight <= w.clientHeight - gap;
+    for (let k = .96; k > .5 && !fits(); k -= .04) w.style.fontSize = base * k + 'px';
+  }
+  const fitAll = () => book.querySelectorAll('.page').forEach(fit);
 
   let left, right;     // what is lying open now
   function lay() {
@@ -22,12 +30,12 @@
     turn = null; Paint.settle(); book.replaceChildren(); left = null;
     if (wide) { left = page(at, 'words', 'l'); book.append(left.f); }
     right = page(at, wide ? 'pic' : 'both', 'r'); book.append(right.f);
-    Paint.start(STORY[at].scene, right.c, { still: calm.matches }); mark();
+    Paint.start(STORY[at].scene, right.c, { still: calm.matches }); mark(); fitAll();
   }
   function mark() {
     document.body.style.background = STORY[at].table; $('theme').content = STORY[at].table; $('back').disabled = at === 0; $('next').disabled = at === last;
-    $('where').textContent = at === 0 ? 'Cover' : at === last ? 'The end' : `${at} of ${last - 1}`; $('fill').style.width = 100 * at / last + '%';
-    $('say').textContent = [STORY[at].title, ...STORY[at].text, STORY[at].say].filter(Boolean).join(' ');
+    $('where').textContent = at === 0 ? 'Cover' : `${at} of ${last}`; $('fill').style.width = 100 * at / last + '%';
+    $('say').textContent = [STORY[at].title, ...STORY[at].text, STORY[at].say].filter(Boolean).join(' ').replace(/_/g, '');
     try { history.replaceState(null, '', '#p' + (at + 1)); } catch (e) {}
     setTimeout(() => { if (!turn && at < last) Paint.ready(STORY[at + 1].scene); }, 900);
   }
@@ -46,7 +54,7 @@
       if (wide) { T.left = page(to, 'words', 'l'); book.insertBefore(T.left.f, book.firstChild); left.f.classList.add('rear'); leaf.append(left.f); } else el('page blank rear', leaf);
       Paint.start(STORY[to].scene, T.right.c, { still: true });
     }
-    el('dim front', leaf); el('dim rear', leaf); book.append(leaf); bend(0); return true;
+    el('dim front', leaf); el('dim rear', leaf); book.append(leaf); fitAll(); bend(0); return true;
   }
   function bend(v) {
     const T = turn; T.v = v; const k = T.dir > 0 ? v : 1 - v;
@@ -83,9 +91,9 @@
   // Drag a page over, or brush a finger across the picture to stir the paint
   let grab = null;
   const spot = e => { const b = right.c.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * 1000, (e.clientY - b.top) / b.height * 1000]; };
-  book.addEventListener('pointerdown', e => { if (e.button) return; grab = { x: e.clientX, y: e.clientY, t: e.timeStamp }; book.setPointerCapture(e.pointerId); if (!turn && !calm.matches) Paint.stir(right.c, ...spot(e), true); });
+  book.addEventListener('pointerdown', e => { if (e.button || !right) return; grab = { x: e.clientX, y: e.clientY, t: e.timeStamp }; book.setPointerCapture(e.pointerId); if (!turn && !calm.matches) Paint.stir(right.c, ...spot(e), true); });
   book.addEventListener('pointermove', e => {
-    if (!grab) { if (e.pointerType === 'mouse' && !turn && !calm.matches) { const [x, y] = spot(e); Paint.stir(right.c, x, y, x > 0 && x < 1000 && y > 0 && y < 1000); } return; }
+    if (!grab) { if (right && e.pointerType === 'mouse' && !turn && !calm.matches) { const [x, y] = spot(e); Paint.stir(right.c, x, y, x > 0 && x < 1000 && y > 0 && y < 1000); } return; }
     const dx = e.clientX - grab.x, dir = dx < 0 ? 1 : -1;
     if (!grab.turn) { if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(e.clientY - grab.y)) return; if (!lift(dir)) return; grab.turn = turn; grab.dir = dir; }
     if (turn === grab.turn && !turn.busy) bend(Math.min(1, Math.max(0, -dx * grab.dir / (book.clientWidth * (wide ? .8 : .95)))));
@@ -94,7 +102,9 @@
   book.addEventListener('pointerup', let_go); book.addEventListener('pointercancel', let_go);
   book.addEventListener('pointerleave', () => { if (!grab && right) Paint.stir(right.c, 0, 0, false); });
 
-  let again = 0; addEventListener('resize', () => { if ((innerWidth / innerHeight > 1.1) !== wide) { clearTimeout(again); again = setTimeout(lay, 120); } });
+  let again = 0; addEventListener('resize', () => { clearTimeout(again); again = setTimeout(() => (innerWidth / innerHeight > 1.1) !== wide ? lay() : fitAll(), 120); });
   addEventListener('hashchange', () => { const n = fromHash(); if (n !== at) { at = n; lay(); } });
-  lay();
+  // Wait a moment for the handwriting font, so the voices in the pictures are drawn with it
+  const hand = document.fonts ? Promise.race([document.fonts.load('32px "Patrick Hand"'), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
+  hand.then(lay, lay);
 }

@@ -1,7 +1,7 @@
-# Pam Makes Room
+# Clean Up, Pam
 
-A page-turning picture book about Pam, who sees the beauty in everything and keeps rather a lot of it, and Figo, the best
-friend Pam ever had.
+A page-turning picture book about Pam, who notices every little thing and keeps it, until all the things she loves start
+talking at once. With Figo, who has a heart pure and gold.
 
 ## Read it
 
@@ -28,4 +28,4 @@ Every picture is drawn in code. The scenery breaks into thousands of brush dabs 
 Pam and friends stay whole in ink. The idea comes from [pixelation](https://github.com/scott-jeffers/pixelation), softened
 here into a storybook style. The pages fill up as Pam's things grow, and empty out again when Pam lets go.
 
-The typeface is Goudy Bookletter 1911, loaded from Google Fonts.
+The typefaces are Goudy Bookletter 1911 and Patrick Hand, loaded from Google Fonts.

@@ -127,5 +127,28 @@ function pile(p, x0, x1, base, limit, seed, size = 1) {
 }
 
 const feather = (p, x, y, s = 1, r = 0, c = '#4d9db0') => p.at(x, y, s, r, () => { p.fill('M0,0Q-26,-46 4,-104Q32,-54 0,0z', c, 2.6); p.line('M0,14Q2,-40 4,-92M0,-24l-10,-10M1,-44l-11,-11M1,-24l11,-12M2,-46l11,-12', 2.4); });
-const kayak = (p, x, y, s = 1, r = 0, c = '#d3432e') => p.at(x, y, s, r, () => { p.fill('M-190,-34Q-130,0 0,0Q130,0 190,-34Q120,-46 0,-44Q-120,-46 -190,-34z', c); p.fill(ell(0, -38, 44, 8), '#3a3340', 2.5); p.line('M-150,-24Q0,-4 150,-24', 2.4); });
+const kayak = (p, x, y, s = 1, r = 0, c = '#d3432e') => p.at(x, y, s, r, () => { p.fill('M-150,-46Q-100,0 0,0Q100,0 150,-46Q95,-62 0,-60Q-95,-62 -150,-46z', c); p.fill(ell(0, -53, 40, 10), '#3a3340', 2.5); p.line('M-118,-32Q0,-8 118,-32', 2.6, '#fff1d6'); });
 const flower = (p, x, y, s = 1, c = '#ee7f2d', stem = 60) => p.at(x, y, s, 0, () => { p.limb(`M0,0Q8,${-stem / 2} 0,${-stem}`, '#5c8f4a', 6, 2); p.fill(`M3,${-stem * .4}q22,-18 30,-2q-14,14 -30,2z`, '#6f9e5c', 2); p.fill(circles([0, 1, 2, 3, 4].map(i => [Math.sin(i * 1.257) * 15, -stem - Math.cos(i * 1.257) * 15, 11])), c, 2.4); p.fill(ell(0, -stem, 8), '#ffd75a', 2); });
+
+// A small blue bird, standing on 0,0 and facing right
+function bird(p, x, y, s = 1, flip = false) {
+  p.at(x, y, s, 0, () => {
+    p.line('M-5,0v-16M9,0v-16', 3);
+    p.fill('M-22,-36L-58,-46L-50,-24z', '#3f8799', 2.4);
+    p.fill(ell(0, -34, 30, 22), '#4d9db0', 2.6); p.fill(ell(25, -57, 17), '#4d9db0', 2.6);
+    p.fill(ell(6, -24, 16, 9), '#f3e9d6', 0);
+    p.fill('M40,-62l20,6l-20,7z', '#efb12c', 2);
+    p.fill('M-22,-42Q-2,-60 14,-38Q-2,-24 -22,-42z', '#3f8799', 2.2);
+    p.fill(ell(30, -61, 3.4), INK, 0);
+  }, flip);
+}
+// Pam's drawing of the bird, in crayon on a sheet of paper. wings: 1 or 2.
+function sketch(p, x, y, s = 1, r = 0, wings = 1) {
+  p.at(x, y, s, r, () => {
+    p.fill(rect(-80, -60, 160, 120), '#fffdf6', 2.4);
+    const wing = m => `M${m * 14},-6Q${m * 50},-52 ${m * 68},-12Q${m * 50},-8 ${m * 44},8Q${m * 28},4 ${m * 15},12`;
+    p.line(ell(0, 6, 16, 24) + ell(0, -28, 11) + 'M-6,30l-8,16M6,30l8,16M9,-30l14,3l-13,5' + wing(-1) + (wings > 1 ? wing(1) : ''), 4.5, '#2f8aa3');
+  });
+}
+const book = (p, x, y, s = 1, r = 0) => p.at(x, y, s, r, () => { p.fill('M-52,-34Q-26,-44 0,-34Q26,-44 52,-34V0Q26,-10 0,0Q-26,-10 -52,0z', '#fbf1d6'); p.line('M0,-34V0M-40,-26q14,-4 28,0M-40,-16q14,-4 28,0M12,-26q14,-4 28,0', 2.2); p.fill('M30,-38v22l6,-6l6,6v-22z', '#d3432e', 1.6); });
+const bin = (p, x, y, s = 1) => p.at(x, y, s, 0, () => { p.fill('M-58,-150h116l-10,150h-96z', '#9aa5ad'); p.line('M-22,-136l4,126M22,-136l-4,126', 2.6); p.fill('M-64,-158h128v14h-128z', '#7d8b93'); });

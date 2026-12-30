@@ -48,6 +48,13 @@ class Pen {
     if (this.solid) { this.cut(I, () => S(I, w + edge * 2)); if (edge) S(F, w + edge * 2, INK); S(F, w, col); }
     else { S(C, w + 2, col); this.cut(F, () => S(F, w)); if (edge) S(I, w + edge * 2, INK); this.cut(I, () => S(I, w)); }
   }
+  // A thing's voice, in handwriting. halo is an outline color that keeps it readable, or null.
+  word(t, x, y, size = 32, r = 0, col = INK, halo = '#fffdf6') {
+    const g = this.solid ? this.F : this.I; g.save(); g.translate(x, y); g.rotate(r * Math.PI / 180);
+    g.font = `${size}px "Patrick Hand", "Comic Sans MS", cursive`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (halo) { g.lineWidth = size * .26; g.strokeStyle = halo; g.strokeText(t, 0, 0); }
+    g.fillStyle = col; g.fillText(t, 0, 0); g.restore();
+  }
   // Tint the whole color layer, for night
   tint(col, a) { this.under = true; const g = this.C; g.save(); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = a; g.fillStyle = col; g.fillRect(0, 0, 1000, 1000); g.restore(); }
   // Dim the people too, for the sad pages

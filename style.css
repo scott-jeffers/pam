@@ -16,6 +16,11 @@ body.wide{--s:min(47vw,calc(100vh - 100px));--s:min(47vw,calc(100dvh - 100px))}
 .wide .words{inset:0;padding:0 13%;font-size:calc(var(--s)*.07);line-height:1.4}
 .words p{margin:0 0 .5em;text-wrap:balance}.wide .words p{margin-bottom:.85em}
 .words p:last-child{margin-bottom:0}
+/* Pages with a lot to say get a smaller picture on phones, so the words stay big enough to read */
+body:not(.wide) .page.long .pic{width:78%;margin:0 auto}
+body:not(.wide) .page.long .words{top:calc(var(--s)*.78);padding-inline:6%}
+.page.long .words p{margin-bottom:.36em}
+.words i{font-family:"Patrick Hand","Comic Sans MS",cursive;font-style:normal;font-size:1.04em}
 h1,h2{font-weight:400;font-size:2em;line-height:1;margin:0 0 .35em;text-wrap:balance}
 .wide h1,.wide h2{font-size:2.3em}
 .num{position:absolute;bottom:2.5%;width:100%;text-align:center;font-size:15px;opacity:.6}
