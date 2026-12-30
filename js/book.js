@@ -14,7 +14,7 @@
   }
   function picture(i, face) { const c = document.createElement('canvas'); c.className = 'pic'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', STORY[i].say); face.append(c); return c; }
   // kind: 'words' (left page), 'pic' (right page) or 'both' (a phone page)
-  function page(i, kind, cls) { const f = el('page ' + kind + ' ' + cls); let c = null; if (kind !== 'words') c = picture(i, f); if (kind !== 'pic') words(i, f); return { f, c, i }; }
+  function page(i, kind, cls) { const f = el('page ' + kind + ' ' + cls), { paper, ink } = STORY[i]; let c = null; if (paper) f.style.background = paper; if (ink) f.style.color = ink; if (kind !== 'words') c = picture(i, f); if (kind !== 'pic') words(i, f); return { f, c, i }; }
 
   let left, right;     // what is lying open now
   function lay() {
@@ -25,7 +25,7 @@
     Paint.start(STORY[at].scene, right.c, { still: calm.matches }); mark();
   }
   function mark() {
-    document.body.style.background = STORY[at].table; $('back').disabled = at === 0; $('next').disabled = at === last;
+    document.body.style.background = STORY[at].table; $('theme').content = STORY[at].table; $('back').disabled = at === 0; $('next').disabled = at === last;
     $('where').textContent = at === 0 ? 'Cover' : at === last ? 'The end' : `${at} of ${last - 1}`; $('fill').style.width = 100 * at / last + '%';
     $('say').textContent = [STORY[at].title, ...STORY[at].text, STORY[at].say].filter(Boolean).join(' ');
     try { history.replaceState(null, '', '#p' + (at + 1)); } catch (e) {}

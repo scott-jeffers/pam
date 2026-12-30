@@ -4,7 +4,7 @@
 // hands and feet are [x, y]; drop lowers the body for sitting; look is -1 to 1.
 function pam(p, o = {}) {
   const { hands = [[-62, -95], [62, -95]], feet = [[-18, 0], [18, 0]], drop = 0, look = 0, eyes = 'open', mouth = 'smile', side = 0, tilt = 0,
-    coat = '#efb12c', hair = '#7a4428', skin = '#eeb98f', legs = '#3c5c86', boots = '#d3432e', front = null, back = false } = o;
+    coat = '#efb12c', hair = '#7a4428', skin = '#eeb98f', legs = '#3c5c86', boots = '#d3432e', front = null, back = false, tear = 0 } = o;
   p.person(() => {
     feet.forEach(([x, y], i) => {
       const hx = i ? 17 : -17, hy = -84 + drop;
@@ -34,6 +34,7 @@ function pam(p, o = {}) {
         if (mouth === 'smile') p.line(`M${-11 + e},-200q11,11 22,0`, 3.2);
         if (mouth === 'flat') p.line(`M${-7 + e},-197h14`, 3.2);
         if (mouth === 'sad') p.line(`M${-8 + e},-195q8,-6 16,0`, 3.2);
+        if (tear) p.fill(`M${24 + e},-214q-9,13 0,18q9,-5 0,-18zM${-24 + e},-206q-8,12 0,17q8,-5 0,-17z`, '#a9dcf2', 1.6);
         if (mouth === 'oh') p.fill(ell(e, -196, 5.5, 7), '#8c2f2f', 1.5);
       }
     });

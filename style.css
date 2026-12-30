@@ -1,9 +1,10 @@
 :root{color-scheme:only light;--paper:#fffdf6;--ink:#2b2833}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{--s:min(94vw,calc((100dvh - 92px)/1.5));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#1f6675;color:var(--ink);font-family:"Goudy Bookletter 1911",Georgia,serif;overflow:hidden;transition:background 1.2s}
-body.wide{--s:min(47vw,calc(100dvh - 100px))}
-#book{position:relative;width:var(--s);height:calc(var(--s)*1.5);perspective:calc(var(--s)*4);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 14px 18px #0005)}
+body{--s:min(94vw,calc((100vh - 92px)/1.5));--s:min(94vw,calc((100dvh - 92px)/1.5));--h:min(calc(100dvh - 92px),calc(var(--s)*1.75));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#1f6675;color:var(--ink);font-family:"Goudy Bookletter 1911",Georgia,serif;overflow:hidden;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%;transition:background 1.2s}
+body.wide{--s:min(47vw,calc(100vh - 100px));--s:min(47vw,calc(100dvh - 100px))}
+#book{position:relative;width:var(--s);height:var(--h);perspective:calc(var(--s)*4);touch-action:pinch-zoom;cursor:grab;user-select:none;-webkit-user-select:none}
+#book::before{content:"";position:absolute;inset:0;border-radius:6px;box-shadow:0 12px 26px #0006}
 #book:active{cursor:grabbing}
 .wide #book{width:calc(var(--s)*2);height:var(--s)}
 .page{position:absolute;inset:0;background:var(--paper);border-radius:4px;overflow:hidden}
@@ -11,12 +12,12 @@ body.wide{--s:min(47vw,calc(100dvh - 100px))}
 .page::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#40304026,#40304008 5%,#0000 12%)}
 .wide .page.l::after{background:linear-gradient(270deg,#40304026,#40304008 5%,#0000 12%)}
 .pic{display:block;width:100%;aspect-ratio:1}
-.words{position:absolute;left:0;right:0;top:calc(var(--s)*.99);bottom:0;padding:0 8% 5%;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:calc(var(--s)*.0505);line-height:1.32}
-.wide .words{inset:0;padding:0 13%;font-size:calc(var(--s)*.053);line-height:1.45}
+.words{position:absolute;left:0;right:0;top:calc(var(--s)*.99);bottom:0;padding:0 8% 5%;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:calc(var(--s)*.066 + (var(--h) - var(--s)*1.5)*.044);line-height:1.32}
+.wide .words{inset:0;padding:0 13%;font-size:calc(var(--s)*.07);line-height:1.4}
 .words p{margin:0 0 .5em;text-wrap:balance}.wide .words p{margin-bottom:.85em}
 .words p:last-child{margin-bottom:0}
-h1,h2{font-weight:400;font-size:2.5em;line-height:1;margin:0 0 .35em;text-wrap:balance}
-.wide h1,.wide h2{font-size:3em}
+h1,h2{font-weight:400;font-size:2em;line-height:1;margin:0 0 .35em;text-wrap:balance}
+.wide h1,.wide h2{font-size:2.3em}
 .num{position:absolute;bottom:2.5%;width:100%;text-align:center;font-size:15px;opacity:.6}
 body:not(.wide) .num{display:none}
 .leaf{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d;will-change:transform;z-index:3}
@@ -26,11 +27,18 @@ body:not(.wide) .num{display:none}
 .leaf .rear{transform:rotateY(180deg)}
 .dim{position:absolute;inset:0;background:#2b1c33;opacity:var(--dim,0);pointer-events:none}
 nav{display:flex;align-items:center;gap:18px;color:#fff}
-button{width:56px;height:56px;border:0;border-radius:50%;background:#fffdf6;color:var(--ink);cursor:pointer;padding:0;display:grid;place-items:center}
+button{touch-action:manipulation;width:56px;height:56px;border:0;border-radius:50%;background:#fffdf6;color:var(--ink);cursor:pointer;padding:0;display:grid;place-items:center}
 button:disabled{opacity:.3;cursor:default}
 button svg{width:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 button:focus-visible{outline:3px solid #ffc53a;outline-offset:3px}
 .prog{width:120px;text-align:center;font-size:17px}
 .prog div{height:4px;border-radius:2px;background:#fff4;margin-top:6px;overflow:hidden}.prog i{display:block;height:100%;background:#fff;transition:width .8s}
 #say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* A phone held sideways: buttons move beside the book so the pages can be bigger */
+@media(max-height:500px){
+body.wide{--s:min(calc((100vw - 152px)/2),calc(100vh - 20px));--s:min(calc((100vw - 152px)/2),calc(100dvh - 20px))}
+.wide nav{position:fixed;inset:0;justify-content:space-between;padding:0 10px;pointer-events:none}
+.wide nav button{pointer-events:auto}.wide .prog{display:none}.wide .num{display:none}
+.wide .words{padding:0 9%;font-size:calc(var(--s)*.072);line-height:1.36}
+}
 @media(prefers-reduced-motion:reduce){body,.prog i{transition:none}}

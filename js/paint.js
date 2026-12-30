@@ -39,25 +39,29 @@ void main(){
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.viewport(0, 0, SIZE, SIZE); ok = true;
   }
   try { init(); } catch (e) { console.warn('Painting without brush dabs:', e); }
+  // Phones may drop the graphics context while the book is in the background. Pick up where we left off.
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); ok = false; });
+  canvas.addEventListener('webglcontextrestored', () => { try { init(); } catch (e) { return; } if (show && ok) { load(show.data); show.still = true; wake(); } });
+  function load(data) { gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); count = data.length / 11; }
 
   // Turn a scene's flat color into dabs: position, color, four random numbers, landing time and angle
   function dabs(pen) {
-    const r = rng(99), px = pen.C.getImageData(0, 0, 500, 500).data, list = [], step = 6.6;
+    const r = rng(99), px = pen.C.getImageData(0, 0, 500, 500).data, list = [], step = 6.6;  // list is flat: 11 numbers per dab
     const swirl = (x, y) => Math.sin(x * .0061 + 1.3) * .8 + Math.sin(y * .0083 + x * .003) * .8;
     for (let gy = 0; gy < 1000; gy += step) for (let gx = 0; gx < 1000; gx += step) {
       let x = gx + (r() - .5) * step * 1.5, y = gy + (r() - .5) * step * 1.5;
       const i = ((Math.min(499, Math.max(0, y / 2 | 0))) * 500 + Math.min(499, Math.max(0, x / 2 | 0))) * 4;
       if (px[i + 3] < 128) continue;
       let c = [px[i] / 255, px[i + 1] / 255, px[i + 2] / 255]; const q = r(), l = 1 + (r() - .5) * .15;
-      const mix = (b, k) => c = c.map((v, n) => v + (b[n] - v) * k);
+      const lit = Math.min(1, .12 + 1.5 * (c[0] * .3 + c[1] * .59 + c[2] * .11)), mix = (b, k) => c = c.map((v, n) => v + (b[n] * lit - v) * k); // stray colors stay dim on dark pages
       if (q < .06) mix([1, .62, .45], .26); else if (q < .14) mix([1, .95, .82], .3); else if (q < .20) mix([.35, .27, .62], .2); else if (q < .25) mix([c[1], c[2], c[0]], .16);
       if (r() < .012) { const a = r() * 6.3, k = 20 + r() * 40; x += Math.cos(a) * k; y += Math.sin(a) * k; }
       const far = Math.hypot(x - 500, y - 520) / 700;
-      list.push([x, y, ...c.map(v => Math.min(1, v * l)), r(), r(), r(), r(), .15 + far * 1.5 + r() * .45, swirl(x, y) + (r() - .5) * .7]);
+      list.push(x, y, Math.min(1, c[0] * l), Math.min(1, c[1] * l), Math.min(1, c[2] * l), r(), r(), r(), r(), .15 + far * 1.5 + r() * .45, swirl(x, y) + (r() - .5) * .7);
     }
-    for (let i = list.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0; [list[i], list[j]] = [list[j], list[i]]; }
-    return new Float32Array(list.flat());
+    const all = new Float32Array(list), n = all.length / 11, hold = new Float32Array(11);
+    for (let i = n - 1; i > 0; i--) { const j = r() * (i + 1) | 0; hold.set(all.subarray(i * 11, i * 11 + 11)); all.copyWithin(i * 11, j * 11, j * 11 + 11); all.set(hold, j * 11); }
+    return all;
   }
 
   const END = 3.1;          // seconds until the last dab has landed
@@ -68,6 +72,7 @@ void main(){
     if (ok) {
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(loc.t, t); gl.uniform1f(loc.px, SIZE / 1000); gl.uniform3f(loc.touch, touch.x, touch.y, touch.k);
       for (const s of [1, 0]) { gl.uniform1f(loc.shade, s); gl.drawArrays(gl.POINTS, 0, count); }
+      if (pen.under) { g.globalAlpha = ease(.9, 2.4); g.drawImage(pen.C.canvas, 0, 0, SIZE, SIZE); g.globalAlpha = 1; } // no bare paper on dark pages
       g.drawImage(canvas, 0, 0);
     } else g.drawImage(pen.C.canvas, 0, 0, SIZE, SIZE);
     g.globalAlpha = ease(1.1, 2.4); g.drawImage(pen.I.canvas, 0, 0);
@@ -84,16 +89,18 @@ void main(){
 
   const cache = new Map();
   function get(name) {
-    if (!cache.has(name)) { const pen = drawScene(name); cache.set(name, { pen, data: ok ? dabs(pen) : null }); if (cache.size > 5) cache.delete(cache.keys().next().value); }
+    if (!cache.has(name)) { const pen = drawScene(name); cache.set(name, { pen, data: null }); if (cache.size > 4) cache.delete(cache.keys().next().value); }
     return cache.get(name);
   }
+  function full(name) { const s = get(name); if (!s.data) s.data = dabs(s.pen); return s; }
   return {
-    ready: get,
+    // Prepare the next picture in two short steps, so the page never hitches
+    ready(name) { get(name); setTimeout(() => full(name), 60); },
     // Paint a scene into a page's canvas. still = show it finished, with no motion.
     start(name, target, { still = false, delay = 0 } = {}) {
-      const { pen, data } = get(name); target.width = target.height = SIZE;
-      if (ok) { gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); count = data.length / 11; }
-      show = { pen, g: target.getContext('2d'), start: performance.now() + delay, still, touch: { x: 0, y: 0, k: 0, on: false }, target };
+      const { pen, data } = full(name); target.width = target.height = SIZE;
+      if (ok) load(data);
+      show = { pen, data, g: target.getContext('2d'), start: performance.now() + delay, still, touch: { x: 0, y: 0, k: 0, on: false }, target };
       if (still) frame(99); else wake();
     },
     // Finish the current picture at once, before its page is lifted

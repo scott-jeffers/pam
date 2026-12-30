@@ -3,7 +3,7 @@
 //   I  ink lines for the scenery
 //   F  Pam, the dog and other people, kept whole so they never dissolve
 // A shape drawn later hides the ink of whatever is behind it.
-const INK = '#2b2833', SIZE = 1200;
+const INK = '#2b2833', SIZE = Math.min(screen.width, screen.height) < 600 ? 960 : 1200; // lighter on phones
 
 const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const ell = (x, y, rx, ry = rx) => `M${x - rx},${y}a${rx},${ry} 0 1 0 ${2 * rx},0a${rx},${ry} 0 1 0 ${-2 * rx},0z`;
@@ -49,7 +49,9 @@ class Pen {
     else { S(C, w + 2, col); this.cut(F, () => S(F, w)); if (edge) S(I, w + edge * 2, INK); this.cut(I, () => S(I, w)); }
   }
   // Tint the whole color layer, for night
-  tint(col, a) { const g = this.C; g.save(); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = a; g.fillStyle = col; g.fillRect(0, 0, 1000, 1000); g.restore(); }
+  tint(col, a) { this.under = true; const g = this.C; g.save(); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = a; g.fillStyle = col; g.fillRect(0, 0, 1000, 1000); g.restore(); }
+  // Dim the people too, for the sad pages
+  dusk(col, a) { const g = this.F; g.save(); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = a; g.fillStyle = col; g.fillRect(-50, -50, 1100, 1100); g.restore(); }
   // Dry-brush grain on the people, so they sit in the same painted world
   grain(seed) {
     const r = rng(seed), g = this.F; g.save(); g.globalCompositeOperation = 'source-atop';
