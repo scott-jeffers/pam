@@ -130,24 +130,44 @@ const feather = (p, x, y, s = 1, r = 0, c = '#4d9db0') => p.at(x, y, s, r, () =>
 const kayak = (p, x, y, s = 1, r = 0, c = '#d3432e') => p.at(x, y, s, r, () => { p.fill('M-150,-46Q-100,0 0,0Q100,0 150,-46Q95,-62 0,-60Q-95,-62 -150,-46z', c); p.fill(ell(0, -53, 40, 10), '#3a3340', 2.5); p.line('M-118,-32Q0,-8 118,-32', 2.6, '#fff1d6'); });
 const flower = (p, x, y, s = 1, c = '#ee7f2d', stem = 60) => p.at(x, y, s, 0, () => { p.limb(`M0,0Q8,${-stem / 2} 0,${-stem}`, '#5c8f4a', 6, 2); p.fill(`M3,${-stem * .4}q22,-18 30,-2q-14,14 -30,2z`, '#6f9e5c', 2); p.fill(circles([0, 1, 2, 3, 4].map(i => [Math.sin(i * 1.257) * 15, -stem - Math.cos(i * 1.257) * 15, 11])), c, 2.4); p.fill(ell(0, -stem, 8), '#ffd75a', 2); });
 
-// A small blue bird, standing on 0,0 and facing right
-function bird(p, x, y, s = 1, flip = false) {
-  p.at(x, y, s, 0, () => {
-    p.line('M-5,0v-16M9,0v-16', 3);
-    p.fill('M-22,-36L-58,-46L-50,-24z', '#3f8799', 2.4);
-    p.fill(ell(0, -34, 30, 22), '#4d9db0', 2.6); p.fill(ell(25, -57, 17), '#4d9db0', 2.6);
-    p.fill(ell(6, -24, 16, 9), '#f3e9d6', 0);
-    p.fill('M40,-62l20,6l-20,7z', '#efb12c', 2);
-    p.fill('M-22,-42Q-2,-60 14,-38Q-2,-24 -22,-42z', '#3f8799', 2.2);
-    p.fill(ell(30, -61, 3.4), INK, 0);
-  }, flip);
+// The river bird: a great blue heron with a long crest and gold in its wings. The same bird all through the book.
+const TEAL = '#2f8ea3', NAVY = '#263a78', GOLD = '#f2b632';
+const quill = (p, len, w, col, tip) => { p.fill(`M0,0Q${-w},${-len * .55} 0,${-len}Q${w},${-len * .55} 0,0z`, col, 2.2); if (tip) p.fill(`M${-w * .5},${-len * .7}Q${-w * .3},${-len * .9} 0,${-len}Q${w * .3},${-len * .9} ${w * .5},${-len * .7}Q0,${-len * .62} ${-w * .5},${-len * .7}z`, tip, 0); };
+function wing(p, x, y, from, to, s) {
+  const fan = (n, len, w, col, tip) => { for (let i = 0; i < n; i++) { const k = i / (n - 1); p.at(x, y, s, from + (to - from) * k, () => quill(p, len * (1 - .38 * k), w, col, tip)); } };
+  fan(9, 178, 17, TEAL, NAVY); fan(7, 112, 15, '#63b7c4'); fan(6, 64, 13, GOLD);
 }
-// Pam's drawing of the bird, in crayon on a sheet of paper. wings: 1 or 2.
+function heronHead(p) {
+  p.fill('M-6,-10Q-46,-22 -78,-4Q-44,-10 -8,0z', NAVY, 2.2);
+  p.fill(ell(0, 0, 17, 14), '#f3efe2', 2.6); p.fill('M-17,-3Q-6,-20 14,-8Q0,-6 -17,-3z', NAVY, 0);
+  p.fill('M13,-6L74,4L13,8z', '#ee7f2d', 2.4); p.fill(ell(5, -2, 3.6), INK, 0);
+}
+// legs: 'trail' behind in flight, or 'down' to land
+function heron(p, x, y, s = 1, legs = 'trail', flip = false, r = 0) {
+  p.at(x, y, s, r, () => p.person(() => {
+    if (legs === 'trail') p.line('M-50,8L-138,26M-48,14L-132,38', 5, '#e09a2f'); else p.line('M-12,20L-16,74l-14,4M-16,74l14,5M10,20L14,74l-13,4M14,74l15,5', 5, '#e09a2f');
+    wing(p, 14, -10, 12, 74, .86);
+    p.fill('M-84,16Q-50,-20 6,-20Q50,-18 56,2Q30,28 -20,26Q-54,26 -84,16z', TEAL);
+    p.limb('M40,-2Q78,10 84,-22Q88,-52 112,-52', '#d8e6e4', 17); p.at(120, -54, 1, 4, () => heronHead(p));
+    wing(p, 0, -6, -10, -84, 1);
+  }), flip);
+}
+// Standing still, about 200 tall
+function heronStand(p, x, y, s = 1, flip = false) {
+  p.at(x, y, s, 0, () => p.person(() => {
+    p.line('M-8,-62V0l12,2M8,-62V0l12,2', 5, '#e09a2f');
+    p.limb('M22,-96Q52,-116 28,-140Q10,-160 30,-178', '#d8e6e4', 15);
+    p.fill('M-74,-50Q-40,-122 20,-116Q48,-108 34,-76Q10,-48 -74,-50z', TEAL); p.fill('M-78,-46Q-50,-100 8,-100Q14,-70 -78,-46z', NAVY, 2.4); p.fill('M-30,-84Q-8,-104 14,-98Q8,-82 -30,-84z', GOLD, 2);
+    p.at(38, -182, .95, 4, () => heronHead(p));
+  }), flip);
+}
+// Pam's crayon drawing of the heron on a sheet of paper. wings: 1 or 2.
 function sketch(p, x, y, s = 1, r = 0, wings = 1) {
   p.at(x, y, s, r, () => {
-    p.fill(rect(-80, -60, 160, 120), '#fffdf6', 2.4);
-    const wing = m => `M${m * 14},-6Q${m * 50},-52 ${m * 68},-12Q${m * 50},-8 ${m * 44},8Q${m * 28},4 ${m * 15},12`;
-    p.line(ell(0, 6, 16, 24) + ell(0, -28, 11) + 'M-6,30l-8,16M6,30l8,16M9,-30l14,3l-13,5' + wing(-1) + (wings > 1 ? wing(1) : ''), 4.5, '#2f8aa3');
+    p.fill(rect(-92, -66, 184, 132), '#fffdf6', 2.4);
+    const side = m => { for (let i = 0; i < 6; i++) { const a = (-68 + i * 21) * D, L = 74 - i * 5, c = Math.cos(a) * m, q = Math.sin(a); p.line(`M${m * 9},2Q${m * 9 + c * L * .5 - q * 7 * m},${2 + q * L * .5 - 8} ${m * 9 + c * L},${2 + q * L}`, 5, i % 2 ? NAVY : TEAL); } p.line(`M${m * 18},-26Q${m * 38},-10 ${m * 30},20`, 5, GOLD); };
+    side(-1); if (wings > 1) side(1);
+    p.line(ell(0, 10, 11, 19), 5, TEAL); p.line('M0,-8Q12,-20 3,-30Q-3,-40 7,-46', 5, TEAL); p.line('M12,-47l24,5l-23,4', 4, '#ee7f2d'); p.line('M4,-50Q-10,-58 -20,-50', 4, NAVY); p.line('M-5,28l-3,27l-8,2M5,28l3,27l8,2', 4, '#e09a2f');
   });
 }
 const book = (p, x, y, s = 1, r = 0) => p.at(x, y, s, r, () => { p.fill('M-52,-34Q-26,-44 0,-34Q26,-44 52,-34V0Q26,-10 0,0Q-26,-10 -52,0z', '#fbf1d6'); p.line('M0,-34V0M-40,-26q14,-4 28,0M-40,-16q14,-4 28,0M12,-26q14,-4 28,0', 2.2); p.fill('M30,-38v22l6,-6l6,6v-22z', '#d3432e', 1.6); });

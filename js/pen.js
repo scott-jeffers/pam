@@ -57,6 +57,8 @@ class Pen {
   }
   // Tint the whole color layer, for night
   tint(col, a) { this.under = true; const g = this.C; g.save(); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = a; g.fillStyle = col; g.fillRect(0, 0, 1000, 1000); g.restore(); }
+  // Fade the scenery's ink, for things that no longer matter
+  fade(a) { const g = this.I; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-out'; g.globalAlpha = a; g.fillRect(0, 0, SIZE, SIZE); g.restore(); }
   // Dim the people too, for the sad pages
   dusk(col, a) { const g = this.F; g.save(); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = a; g.fillStyle = col; g.fillRect(-50, -50, 1100, 1100); g.restore(); }
   // Dry-brush grain on the people, so they sit in the same painted world
